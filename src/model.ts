@@ -10,7 +10,9 @@ export interface StatEvent {
   id: string; side: Side; playerId: string; type: StatType
   period: number; leftMs: number; at: number
 }
-export interface Rules { periods: number; minutes: number; otMinutes: number }
+/** otMinutesは延長があった以前の版の試合にだけ入っている */
+export interface Rules { periods: number; minutes: number; otMinutes?: number }
+export const DEFAULT_RULES: Rules = { periods: 1, minutes: 6 }
 export interface Clock { leftMs: number; startedAt: number | null }
 export interface Game {
   id: string; createdAt: number; finished: boolean; rules: Rules
@@ -83,12 +85,13 @@ export function eventPlayer(g: Game, e: StatEvent): string {
 
 /** そのピリオドの試合時間(ミリ秒) */
 export function periodMs(rules: Rules, period: number): number {
-  return (period > rules.periods ? rules.otMinutes : rules.minutes) * 60_000
+  return (period > rules.periods ? rules.otMinutes ?? rules.minutes : rules.minutes) * 60_000
 }
 
-/** ピリオドの表示名 */
+/** ピリオドの表示名。1ピリオドだけの試合では区別が要らないので空にする */
 export function periodLabel(rules: Rules, period: number): string {
   if (period > rules.periods) return `延長${period - rules.periods}`
+  if (rules.periods === 1) return ''
   if (rules.periods === 2) return period === 1 ? '前半' : '後半'
   return `第${period}Q`
 }
@@ -131,9 +134,12 @@ export function adjustClock(g: Game, deltaMs: number, now = Date.now()): Game {
   return { ...g, clock: { leftMs: left, startedAt: g.clock.startedAt !== null && left > 0 ? now : null } }
 }
 
+/** 次のピリオドがあるかどうか */
+export const hasNextPeriod = (g: Game) => g.period < g.rules.periods
+
 /** ピリオドを移動し、タイマーをそのピリオドの最初に戻す */
 export function goToPeriod(g: Game, period: number): Game {
-  if (period < 1) return g
+  if (period < 1 || period > g.rules.periods) return g
   return { ...g, period, clock: { leftMs: periodMs(g.rules, period), startedAt: null } }
 }
 

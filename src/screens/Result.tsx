@@ -7,7 +7,8 @@ const cells = (l: Line) => [l.pts, l.reb, l.ast, l.stl, l.blk, l.to].map((v, i) 
 
 /** 試合結果。得点表、選手別の集計、記録の一覧 */
 export function Result({ game, update, onDelete }: { game: Game; update: (fn: (g: Game) => Game) => void; onDelete: () => void }) {
-  const periods = m.periodScores(game)
+  // 1ピリオドだけなら合計と同じなので、内訳を出さない
+  const all = m.periodScores(game), periods = all.length > 1 ? all : []
   const label = (e: m.StatEvent) => {
     const s = m.statOf(e.type)
     return [game.teams[e.side].name, m.eventPlayer(game, e), s.points ? s.short : s.label].filter(Boolean).join(' ')
@@ -17,7 +18,7 @@ export function Result({ game, update, onDelete }: { game: Game; update: (fn: (g
     <header className="head"><a href="#/" className="btn">戻る</a><h1>試合結果</h1>
       <button onClick={() => { update(g => ({ ...g, finished: false })); go(`play/${game.id}`) }}>記録を再開</button></header>
     <div className="scroll"><table>
-      <thead><tr><th>チーム</th>{periods.map(p => <th key={p.period}>{m.periodLabel(game.rules, p.period)}</th>)}<th>合計</th></tr></thead>
+      <thead><tr><th>チーム</th>{periods.map(p => <th key={p.period}>{m.periodLabel(game.rules, p.period) || '1'}</th>)}<th>合計</th></tr></thead>
       <tbody>{([0, 1] as Side[]).map(s => <tr key={s}><th>{game.teams[s].name}</th>{periods.map(p => <td key={p.period}>{p.score[s]}</td>)}<td><b>{m.teamLine(game, s).pts}</b></td></tr>)}</tbody>
     </table></div>
     {([0, 1] as Side[]).filter(s => !m.hasOnlyScore(game, s)).map(s => <section key={s}><h2>{game.teams[s].name}</h2>

@@ -1,18 +1,7 @@
 import { useState } from 'react'
-import { MAX_ON_COURT, anonymousTeam, newGame, playerLabel, toGameTeam } from '../model'
-import type { Game, Rules, Team } from '../model'
+import { DEFAULT_RULES, MAX_ON_COURT, anonymousTeam, newGame, playerLabel, toGameTeam } from '../model'
+import type { Game, Team } from '../model'
 import { go } from '../App'
-
-const KEY = 'basket-stats-rules'
-/** 前回使った試合時間を読む */
-function lastRules(): Rules {
-  const base = { periods: 4, minutes: 10, otMinutes: 5 }
-  try {
-    const v = JSON.parse(localStorage.getItem(KEY) ?? '')
-    const ok = (n: unknown, max: number) => Number.isInteger(n) && (n as number) >= 1 && (n as number) <= max
-    return ok(v.periods, 4) && ok(v.minutes, 30) && ok(v.otMinutes, 30) ? v : base
-  } catch { return base }
-}
 
 /** 先発の選択 */
 function Starters({ team, picked, setPicked }: { team: Team; picked: string[]; setPicked: (ids: string[]) => void }) {
@@ -33,7 +22,7 @@ export function Setup({ teams, onCreate }: { teams: Team[]; onCreate: (g: Game) 
   const [awayName, setAwayName] = useState('')
   const [both, setBoth] = useState(false)
   const [picked, setPicked] = useState<Record<string, string[]>>({})
-  const [rules, setRules] = useState(lastRules)
+  const [rules, setRules] = useState(DEFAULT_RULES)
   const [error, setError] = useState('')
   const homeTeam = teams.find(t => t.id === home), awayTeam = both ? teams.find(t => t.id === away) : undefined
   const others = teams.filter(t => t.id !== home)
@@ -46,11 +35,10 @@ export function Setup({ teams, onCreate }: { teams: Team[]; onCreate: (g: Game) 
     for (const t of [homeTeam, awayTeam]) if (t && !startersOf(t).length) return setError(`${t.name}の先発を1人以上選んでください`)
     const build = (t: Team) => ({ ...toGameTeam(t), onCourt: startersOf(t) })
     const g = newGame(build(homeTeam), awayTeam ? build(awayTeam) : anonymousTeam(awayName), rules)
-    try { localStorage.setItem(KEY, JSON.stringify(rules)) } catch { /* 次回の初期値に使うだけなので無視する */ }
     onCreate(g)
     go(`play/${g.id}`)
   }
-  const num = (key: keyof Rules, options: number[], unit: string) =>
+  const num = (key: 'periods' | 'minutes', options: number[], unit: string) =>
     <select value={rules[key]} onChange={e => setRules({ ...rules, [key]: Number(e.target.value) })}>
       {options.map(n => <option key={n} value={n}>{n}{unit}</option>)}
     </select>
@@ -79,10 +67,9 @@ export function Setup({ teams, onCreate }: { teams: Team[]; onCreate: (g: Game) 
         {awayTeam && <Starters team={awayTeam} picked={startersOf(awayTeam)} setPicked={ids => { setPicked({ ...picked, [awayTeam.id]: ids }); setError('') }} />}
       </div>
     </div>
-    <div className="cols three">
+    <div className="cols two">
       <label className="field">ピリオド数{num('periods', [1, 2, 3, 4], '')}</label>
       <label className="field">1ピリオド{num('minutes', minutes, '分')}</label>
-      <label className="field">延長{num('otMinutes', minutes, '分')}</label>
     </div>
   </>
 }

@@ -118,10 +118,10 @@ function ClockSheet({ game, update, onClose }: { game: Game; update: Update; onC
     <div className="bigclock"><ClockText game={game} update={update} /></div>
     <div className="adjust">{([[-60, '-1分'], [-10, '-10秒'], [-1, '-1秒'], [1, '+1秒'], [10, '+10秒'], [60, '+1分']] as const).map(([s, label]) =>
       <button key={s} onClick={() => update(g => m.adjustClock(g, s * 1000))}>{label}</button>)}</div>
-    <h3>ピリオド: {m.periodLabel(game.rules, game.period)}</h3>
+    {(game.period > 1 || m.hasNextPeriod(game)) && <h3>ピリオド: {m.periodLabel(game.rules, game.period)}</h3>}
     <div className="chips">
-      {game.period > 1 && <button onClick={() => move(game.period - 1)}>{m.periodLabel(game.rules, game.period - 1)}に戻る</button>}
-      <button onClick={() => move(game.period + 1)}>{m.periodLabel(game.rules, game.period + 1)}へ進む</button>
+      {game.period > 1 && game.period <= game.rules.periods && <button onClick={() => move(game.period - 1)}>{m.periodLabel(game.rules, game.period - 1)}に戻る</button>}
+      {m.hasNextPeriod(game) && <button onClick={() => move(game.period + 1)}>{m.periodLabel(game.rules, game.period + 1)}へ進む</button>}
     </div>
   </Sheet>
 }
@@ -237,9 +237,9 @@ export function Play({ game, update: rawUpdate }: { game: Game; update: Update }
     <div className={solo ? 'board solo' : 'board'}>
       <div><span className="tname">{game.teams[0].name}</span><b>{m.teamLine(game, 0).pts}</b></div>
       <div className="timer">
-        <button className="quiet" onClick={() => setSheet('clock')} aria-label="時計とピリオドを調整">{m.periodLabel(game.rules, game.period)}・調整</button>
+        <button className="quiet" onClick={() => setSheet('clock')} aria-label="時計とピリオドを調整">{[m.periodLabel(game.rules, game.period), '調整'].filter(Boolean).join('・')}</button>
         <ClockText game={game} update={update} />
-        {over ? <button className="primary" onClick={() => update(g => m.goToPeriod(g, g.period + 1))}>{m.periodLabel(game.rules, game.period + 1)}へ</button>
+        {over && !m.hasNextPeriod(game) ? <button className="primary" onClick={finish}>試合終了</button> : over ? <button className="primary" onClick={() => update(g => m.goToPeriod(g, g.period + 1))}>{m.periodLabel(game.rules, game.period + 1)}へ</button>
           : <button className={running ? 'stop' : 'primary'} onClick={() => update(g => (g.clock.startedAt === null ? m.startClock(g) : m.stopClock(g)))}>{running ? '停止' : '開始'}</button>}
       </div>
       <div><span className="tname">{game.teams[1].name}</span><b>{m.teamLine(game, 1).pts}</b>

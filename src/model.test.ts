@@ -5,7 +5,7 @@ import { boxCsv, eventsCsv, makeBackup, parseBackup } from './io'
 const team = (name: string, n: number): m.Team => ({
   id: name, name, starters: [], players: Array.from({ length: n }, (_, i) => ({ id: `${name}${i}`, number: String(i + 4), name: '' })),
 })
-const rules = { periods: 4, minutes: 10, otMinutes: 5 }
+const rules = { periods: 4, minutes: 10 }
 const game = () => m.newGame(m.toGameTeam(team('A', 7)), m.toGameTeam(team('B', 5)), rules, 0)
 
 describe('タイマー', () => {
@@ -26,10 +26,22 @@ describe('タイマー', () => {
     expect(m.remaining(g.clock, 11_000)).toBe(529_000)
     expect(m.adjustClock(game(), 60_000).clock.leftMs).toBe(600_000)
   })
-  it('延長は延長用の長さになる', () => {
-    const g = m.goToPeriod(game(), 5)
-    expect(g.clock.leftMs).toBe(300_000)
-    expect(m.periodLabel(rules, 5)).toBe('延長1')
+  it('最後のピリオドより先には進まない', () => {
+    const g = m.goToPeriod(game(), 4)
+    expect([g.period, m.hasNextPeriod(g)]).toEqual([4, false])
+    expect(m.goToPeriod(g, 5)).toBe(g)
+  })
+  it('標準は6分の1ピリオド', () => {
+    const g = m.newGame(m.toGameTeam(team('A', 5)), m.anonymousTeam(''), m.DEFAULT_RULES, 0)
+    expect(g.clock.leftMs).toBe(360_000)
+    expect(m.hasNextPeriod(g)).toBe(false)
+    expect(m.periodLabel(g.rules, 1)).toBe('')
+  })
+  it('延長があった以前の試合も読める', () => {
+    const old = { ...game(), rules: { ...rules, otMinutes: 5 }, period: 5 }
+    expect(m.periodMs(old.rules, 5)).toBe(300_000)
+    expect(m.periodLabel(old.rules, 5)).toBe('延長1')
+    expect(parseBackup(makeBackup([], [old])).games).toEqual([old])
   })
   it('表示形式', () => {
     expect(m.formatClock(600_000)).toBe('10:00')

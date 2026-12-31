@@ -27,7 +27,7 @@ export function boxCsv(g: Game): string {
 export function eventsCsv(g: Game): string {
   return toRows([['ピリオド', '残り時間', 'チーム', '選手', '内容', '得点'], ...g.events.map(e => {
     const s = statOf(e.type)
-    return [periodLabel(g.rules, e.period), formatClock(e.leftMs), g.teams[e.side].name, eventPlayer(g, e), s.label, s.points]
+    return [periodLabel(g.rules, e.period) || '1', formatClock(e.leftMs), g.teams[e.side].name, eventPlayer(g, e), s.label, s.points]
   })])
 }
 
@@ -52,7 +52,7 @@ const isGameTeam = (v: unknown) => isObj(v) && (v.teamId === null || isStr(v.tea
 const isEvent = (v: unknown) => isObj(v) && isStr(v.id) && (v.side === 0 || v.side === 1) && isStr(v.playerId) &&
   STATS.some(s => s.type === v.type) && isPos(v.period) && isNum(v.leftMs) && isNum(v.at)
 const isGame = (v: unknown) => isObj(v) && isStr(v.id) && isNum(v.createdAt) && typeof v.finished === 'boolean' &&
-  isObj(v.rules) && isPos(v.rules.periods) && isPos(v.rules.minutes) && isPos(v.rules.otMinutes) &&
+  isObj(v.rules) && isPos(v.rules.periods) && isPos(v.rules.minutes) && (v.rules.otMinutes === undefined || isPos(v.rules.otMinutes)) &&
   listOf(v.teams, isGameTeam) && (v.teams as unknown[]).length === 2 && isPos(v.period) &&
   isObj(v.clock) && isNum(v.clock.leftMs) && (v.clock.startedAt === null || isNum(v.clock.startedAt)) && listOf(v.events, isEvent)
 

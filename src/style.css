@@ -32,7 +32,7 @@ input[type=checkbox]{width:24px;min-height:24px;justify-self:center;accent-color
 .roster,.rrow{display:grid;grid-template-columns:72px minmax(0,1fr) 44px 44px;gap:8px;align-items:center}
 .roster{font-size:13px;color:var(--sub);margin-bottom:12px}.rrow{grid-column:1/-1}.rrow button{padding:0}
 .danger-zone{margin-top:40px;border-top:1px solid var(--line);padding-top:16px}
-.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-bottom:16px}.cols.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-bottom:16px}.cols.two{grid-template-columns:repeat(2,minmax(0,1fr))}
 fieldset{border:0;padding:0;margin:0;min-width:0}legend{font-size:14px;color:var(--sub);margin-bottom:6px;padding:0}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .scroll{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
