@@ -18,4 +18,6 @@ Node.js 24を使います。
     npm test         # テスト
     npm run build    # 公開用ファイルをdistに作成
 
-`main`にpushすると、テストのあとGitHub Pagesに公開されます。
+変更はissueを作成し、PRで進めます。PRではテストとビルドが自動で動きます。
+
+`main`にマージすると、テストのあとGitHub Pagesに公開されます。
